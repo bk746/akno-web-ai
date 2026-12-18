@@ -34,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     })),
     {
+      url: `${base}/contact`,
+      lastModified: latestContentMod,
+      changeFrequency: "yearly",
+      priority: 0.5,
+    },
+    {
       url: `${base}/mentions-legales`,
       lastModified: LEGAL_PAGES_LAST_MODIFIED,
       changeFrequency: "yearly",

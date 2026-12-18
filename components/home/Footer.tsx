@@ -15,6 +15,7 @@ export function Footer() {
             <Link href="#tarifs">Tarifs</Link>
             <Link href="#faq">FAQ</Link>
             <Link href="#blog">Blog</Link>
+            <Link href="/contact">Contact</Link>
             <Link href="/mentions-legales">Mentions légales</Link>
             <Link href="/confidentialite">Confidentialité</Link>
             <a href="mailto:aknoweb.contact@gmail.com">

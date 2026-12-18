@@ -32,6 +32,7 @@ const NAV_LINKS: readonly (NavAnchorLink | NavRouteLink)[] = [
   { kind: "anchor", hash: "tarifs", id: "tarifs", label: "Tarifs" },
   { kind: "anchor", hash: "faq", id: "faq", label: "FAQ" },
   { kind: "route", id: "blog", label: "Blog", href: "/blog" },
+  { kind: "route", id: "contact", label: "Contact", href: "/contact" },
 ];
 
 function navHref(hash: string, onHome: boolean): string {
@@ -103,6 +104,10 @@ export function Navbar() {
 
     if (!cur && pathname?.startsWith("/blog")) {
       cur = "blog";
+    }
+
+    if (!cur && pathname === "/contact") {
+      cur = "contact";
     }
 
     setCurrentId(cur);
