@@ -47,7 +47,7 @@ export function SmoothAnchorScroll() {
       const runScroll = () => {
         void smoothScrollToElement(target).then(() => {
           const nextUrl = `${window.location.pathname}${window.location.search}#${hash}`;
-          window.history.pushState(null, "", nextUrl);
+          window.history.replaceState(null, "", nextUrl);
         });
       };
 

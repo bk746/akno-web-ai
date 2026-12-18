@@ -15,7 +15,11 @@ const BOTS: { key: keyof typeof HAND_SCREEN_MAP; label: string; variant: BotVari
 
 export function BotsRail() {
   return (
-    <section className="bots-rail" aria-label="Les assistants intégrés">
+    <section
+      className="bots-rail"
+      aria-label="Les assistants intégrés"
+      data-nav-theme="dark"
+    >
       <div className="bots-rail-inner">
         <span className="bots-rail-label">Quatre assistants intégrés</span>
         <div className="bots-rail-list">

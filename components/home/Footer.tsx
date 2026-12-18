@@ -3,7 +3,7 @@ import { BrandLogo } from "./BrandLogo";
 
 export function Footer() {
   return (
-    <footer className="s8-footer">
+    <footer className="s8-footer" data-nav-theme="dark">
       <div className="s8-inner">
         <div className="s8-bar">
           <BrandLogo

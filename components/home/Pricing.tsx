@@ -130,7 +130,12 @@ export function Pricing() {
   }, [moveThumb]);
 
   return (
-    <section className="s5" id="tarifs" aria-labelledby="s5-title">
+    <section
+      className="s5"
+      id="tarifs"
+      aria-labelledby="s5-title"
+      data-nav-theme="light"
+    >
       <div className="s5-head">
         <p className="s5-eyebrow">Tarifs</p>
         <h2 className="s5-title" id="s5-title">

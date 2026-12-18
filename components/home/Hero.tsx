@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export function Hero() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className="hero" aria-labelledby="hero-title" data-nav-theme="dark">
       <div className="hero-copy">
         <h1 className="hero-h1" id="hero-title">
           Sur le chantier.
@@ -22,9 +22,9 @@ export function Hero() {
           <Link className="btn-primary" href="/inscription">
             Commencer gratuitement
           </Link>
-          <Link className="btn-secondary" href="#fonctionnalites">
+          <a className="btn-secondary" href="#fonctionnalites">
             Découvrir l&apos;app
-          </Link>
+          </a>
         </div>
 
         <div className="hero-store">

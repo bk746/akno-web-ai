@@ -1,5 +1,5 @@
-export const ANCHOR_SCROLL_OFFSET = 88;
-export const ANCHOR_SCROLL_DURATION_MS = 620;
+export const ANCHOR_SCROLL_OFFSET = 84;
+export const ANCHOR_SCROLL_DURATION_MS = 700;
 
 export const ANCHOR_SECTION_IDS = new Set([
   "fonctionnalites",

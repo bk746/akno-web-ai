@@ -24,7 +24,12 @@ export async function BlogPreview() {
   const posts = getRecentPosts(3);
 
   return (
-    <section className="s7" id="blog" aria-labelledby="s7-title">
+    <section
+      className="s7"
+      id="blog"
+      aria-labelledby="s7-title"
+      data-nav-theme="dark"
+    >
       <div className="s7-inner">
         <div className="s7-head">
           <div>

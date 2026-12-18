@@ -87,7 +87,12 @@ export function Faq() {
   }, [openIndex]);
 
   return (
-    <section className="s6" id="faq" aria-labelledby="s6-title">
+    <section
+      className="s6"
+      id="faq"
+      aria-labelledby="s6-title"
+      data-nav-theme="dark"
+    >
       <div className="s6-inner">
         <div className="s6-head">
           <p className="s6-eyebrow">FAQ</p>

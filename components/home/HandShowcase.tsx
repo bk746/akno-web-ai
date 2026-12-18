@@ -202,7 +202,12 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
   }, [scrollToIndex]);
 
   return (
-    <section className="s3" aria-labelledby="s3-title">
+    <section
+      className="s3"
+      id="fonctionnalites"
+      aria-labelledby="s3-title"
+      data-nav-theme="dark"
+    >
       <div className="s3-intro">
         <h2 className="s3-title" id="s3-title">
           Toute votre entreprise.

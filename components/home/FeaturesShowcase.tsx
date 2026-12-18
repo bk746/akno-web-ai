@@ -212,8 +212,8 @@ export function FeaturesShowcase() {
   return (
     <section
       className="s4"
-      id="fonctionnalites"
       aria-labelledby="s4-title"
+      data-nav-theme="light"
       ref={sectionRef}
     >
       <div className={`s4-head s4-reveal${headRevealed ? " is-in" : ""}`}>
