@@ -40,23 +40,36 @@ function clean(value: unknown): string {
   return typeof value === "string" ? value.replace(/\r\n/g, "\n").trim() : "";
 }
 
-function formatContact(raw: string): string {
-  const digits = raw.replace(/[\s.-]/g, "");
-  if (/^0\d{9}$/.test(digits)) {
-    return digits.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+function formatPhone(raw: string): string {
+  const compact = raw.replace(/[\s.-]/g, "");
+  if (/^0\d{9}$/.test(compact)) {
+    return compact.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+  }
+  if (/^\+33\d{9}$/.test(compact)) {
+    const rest = compact.slice(3);
+    return `+33 ${rest[0]} ${rest.slice(1).replace(/(\d{2})(?=\d)/g, "$1 ").trim()}`;
   }
   return raw;
 }
 
 function buildSmsBody(
-  name: string,
-  company: string,
-  contact: string,
-  message: string,
+  firstName: string,
+  lastName: string,
+  subject: string,
+  phone: string,
+  email: string,
+  description: string,
 ): string {
-  const sender = company ? `${name} — ${company}` : name;
-  const header = `Nouveau message\n${sender}\n${formatContact(contact)}\n\n`;
-  const body = header + message;
+  const lines = [
+    subject,
+    "",
+    `${firstName} ${lastName}`,
+    formatPhone(phone),
+    ...(email ? [email] : []),
+    "",
+    description,
+  ];
+  const body = lines.join("\n");
   if (body.length <= SMS_MAX_CHARS) return body;
   return body.slice(0, SMS_MAX_CHARS - 1).trimEnd() + "…";
 }
@@ -91,35 +104,46 @@ export async function POST(request: Request) {
     );
   }
 
-  const name = clean(payload.name);
-  const contact = clean(payload.contact);
-  const company = clean(payload.company);
-  const message = clean(payload.message);
+  const firstName = clean(payload.firstName);
+  const lastName = clean(payload.lastName);
+  const subject = clean(payload.subject);
+  const phone = clean(payload.phone);
+  const email = clean(payload.email);
+  const description = clean(payload.description);
 
-  if (name.length < 2 || name.length > 80) {
+  if (firstName.length < 1 || firstName.length > 50) {
     return NextResponse.json(
-      { ok: false, error: "Indique ton prénom et ton nom (2 à 80 caractères)." },
+      { ok: false, error: "Indique ton prénom (1 à 50 caractères)." },
       { status: 400 },
     );
   }
-  if (contact.length < 3 || contact.length > 120) {
+  if (lastName.length < 1 || lastName.length > 50) {
     return NextResponse.json(
-      {
-        ok: false,
-        error: "Indique un téléphone ou un e-mail valide (3 à 120 caractères).",
-      },
+      { ok: false, error: "Indique ton nom (1 à 50 caractères)." },
       { status: 400 },
     );
   }
-  if (company.length > 80) {
+  if (subject.length < 2 || subject.length > 100) {
     return NextResponse.json(
-      { ok: false, error: "Le nom de l'entreprise est trop long (80 caractères max)." },
+      { ok: false, error: "Indique un objet (2 à 100 caractères)." },
       { status: 400 },
     );
   }
-  if (message.length < 5 || message.length > 1000) {
+  if (phone.length < 6 || phone.length > 30) {
     return NextResponse.json(
-      { ok: false, error: "Ton message doit contenir entre 5 et 1000 caractères." },
+      { ok: false, error: "Indique un numéro de téléphone valide." },
+      { status: 400 },
+    );
+  }
+  if (email && (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return NextResponse.json(
+      { ok: false, error: "Indique une adresse e-mail valide (ou laisse le champ vide)." },
+      { status: 400 },
+    );
+  }
+  if (description.length < 5 || description.length > 1000) {
+    return NextResponse.json(
+      { ok: false, error: "Ta description doit contenir entre 5 et 1000 caractères." },
       { status: 400 },
     );
   }
@@ -150,7 +174,10 @@ export async function POST(request: Request) {
   } else if (fromNumber) {
     params.set("From", fromNumber);
   }
-  params.set("Body", buildSmsBody(name, company, contact, message));
+  params.set(
+    "Body",
+    buildSmsBody(firstName, lastName, subject, phone, email, description),
+  );
 
   try {
     const response = await fetch(

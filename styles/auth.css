@@ -773,6 +773,18 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
+.contact-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 420px) {
+  .contact-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .contact-hp {
   position: absolute;
   left: -10000px;

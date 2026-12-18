@@ -8,10 +8,12 @@ const GENERIC_ERROR =
 
 export function ContactForm() {
   const id = useId();
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
-  const [company, setCompany] = useState("");
-  const [message, setMessage] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [subject, setSubject] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [description, setDescription] = useState("");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,15 @@ export function ContactForm() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, contact, company, message, website }),
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          subject,
+          phone,
+          email,
+          description,
+          website,
+        }),
       });
 
       let data: { ok?: boolean; error?: string } = {};
@@ -51,10 +61,12 @@ export function ContactForm() {
   }
 
   function resetForm() {
-    setName("");
-    setContact("");
-    setCompany("");
-    setMessage("");
+    setFirstName("");
+    setLastName("");
+    setSubject("");
+    setPhone("");
+    setEmail("");
+    setDescription("");
     setWebsite("");
     setError(null);
     setSent(false);
@@ -96,59 +108,91 @@ export function ContactForm() {
 
   return (
     <form className="auth-form" onSubmit={onSubmit}>
+      <div className="contact-row">
+        <div className="auth-field">
+          <label htmlFor={`${id}-firstName`}>Prénom</label>
+          <input
+            id={`${id}-firstName`}
+            name="firstName"
+            type="text"
+            autoComplete="given-name"
+            required
+            minLength={1}
+            maxLength={50}
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+          />
+        </div>
+        <div className="auth-field">
+          <label htmlFor={`${id}-lastName`}>Nom</label>
+          <input
+            id={`${id}-lastName`}
+            name="lastName"
+            type="text"
+            autoComplete="family-name"
+            required
+            minLength={1}
+            maxLength={50}
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+          />
+        </div>
+      </div>
       <div className="auth-field">
-        <label htmlFor={`${id}-name`}>Prénom / Nom</label>
+        <label htmlFor={`${id}-subject`}>Objet</label>
         <input
-          id={`${id}-name`}
-          name="name"
+          id={`${id}-subject`}
+          name="subject"
           type="text"
-          autoComplete="name"
+          placeholder="Ex. Demande de démo, question tarif…"
           required
           minLength={2}
-          maxLength={80}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          maxLength={100}
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
         />
       </div>
       <div className="auth-field">
-        <label htmlFor={`${id}-contact`}>Téléphone ou e-mail</label>
+        <label htmlFor={`${id}-phone`}>Numéro de téléphone</label>
         <input
-          id={`${id}-contact`}
-          name="contact"
-          type="text"
-          autoComplete="email"
+          id={`${id}-phone`}
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          placeholder="06 12 34 56 78"
           required
-          minLength={3}
-          maxLength={120}
-          value={contact}
-          onChange={(e) => setContact(e.target.value)}
+          minLength={6}
+          maxLength={30}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
         />
       </div>
       <div className="auth-field">
-        <label htmlFor={`${id}-company`}>
-          Entreprise <span className="auth-optional">(facultatif)</span>
+        <label htmlFor={`${id}-email`}>
+          E-mail <span className="auth-optional">(facultatif)</span>
         </label>
         <input
-          id={`${id}-company`}
-          name="company"
-          type="text"
-          autoComplete="organization"
-          maxLength={80}
-          value={company}
-          onChange={(e) => setCompany(e.target.value)}
+          id={`${id}-email`}
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="prenom@entreprise.fr"
+          maxLength={120}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
       </div>
       <div className="auth-field">
-        <label htmlFor={`${id}-message`}>Message</label>
+        <label htmlFor={`${id}-description`}>Description</label>
         <textarea
-          id={`${id}-message`}
-          name="message"
+          id={`${id}-description`}
+          name="description"
           rows={4}
           required
           minLength={5}
           maxLength={1000}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
         />
       </div>
 
