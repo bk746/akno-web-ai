@@ -1262,7 +1262,7 @@ body {
   inset: 0;
   overflow: hidden;
   will-change: opacity;
-  transition: opacity 100ms linear;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .s3-screen img,
 .s3-screen-shot {

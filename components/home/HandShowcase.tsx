@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { registerHandScroll } from "./handShowcaseNav";
+import { smoothScrollToY } from "@/lib/smooth-anchor-scroll";
 
 const HAND_SCREENS = [
   {
@@ -127,7 +128,8 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
     const total = r.height - window.innerHeight;
     const clamped = Math.min(TRANSITION_STEPS, Math.max(0, index));
     const target = top + total * (clamped / TRANSITION_STEPS);
-    window.scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
+    // Même animation que les ancres de la navbar (interruptible à la molette).
+    void smoothScrollToY(target, reduce);
   }, []);
 
   const applyActiveScreen = useCallback((activeIdx: number) => {
@@ -135,8 +137,13 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
       const layer = layerRefs.current[i];
       if (!layer) continue;
       const on = i === activeIdx;
-      layer.style.opacity = on ? "1" : "0";
-      layer.style.zIndex = on ? "1" : "0";
+      // Fondu croisé : l'écran actif apparaît par-dessus, les autres restent
+      // opaques dessous (sinon on verrait le fond noir pendant le fondu).
+      layer.style.opacity = i <= activeIdx ? "1" : "0";
+      // Ordre fixe : les écrans suivants sont toujours au-dessus, donc en
+      // revenant en arrière l'écran courant s'efface par-dessus le précédent.
+      layer.style.zIndex = String(i + 1);
+      layer.setAttribute("aria-hidden", on ? "false" : "true");
     }
   }, []);
 
