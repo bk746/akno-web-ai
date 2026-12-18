@@ -40,13 +40,22 @@ function clean(value: unknown): string {
   return typeof value === "string" ? value.replace(/\r\n/g, "\n").trim() : "";
 }
 
+function formatContact(raw: string): string {
+  const digits = raw.replace(/[\s.-]/g, "");
+  if (/^0\d{9}$/.test(digits)) {
+    return digits.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+  }
+  return raw;
+}
+
 function buildSmsBody(
   name: string,
   company: string,
   contact: string,
   message: string,
 ): string {
-  const header = `[Akno · Contact]\nDe : ${name}${company ? ` (${company})` : ""}\nContact : ${contact}\n\n`;
+  const sender = company ? `${name} — ${company}` : name;
+  const header = `Nouveau message\n${sender}\n${formatContact(contact)}\n\n`;
   const body = header + message;
   if (body.length <= SMS_MAX_CHARS) return body;
   return body.slice(0, SMS_MAX_CHARS - 1).trimEnd() + "…";
