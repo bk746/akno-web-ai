@@ -136,9 +136,14 @@ body {
 }
 
 /* ===== NAVBAR (VALIDATED LIQUID GLASS 3-ZONE) ===== */
+/* Barre fixée au viewport (et non sticky) : toujours collée à top: 0, sans
+   dépendre du conteneur de défilement ni être entraînée par le rebond élastique.
+   .nav-spacer conserve sa place dans le flux. */
 .nav-wrap {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 50;
   padding: 18px 40px 10px;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 65%, rgba(0, 0, 0, 0));
@@ -148,6 +153,11 @@ body {
     color 0.35s ease,
     border-color 0.35s ease,
     box-shadow 0.35s ease;
+}
+
+.nav-spacer {
+  height: 74px;
+  pointer-events: none;
 }
 
 .nav-wrap.nav-menu-open {
@@ -1261,8 +1271,10 @@ body {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  will-change: opacity;
-  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #000;
+  pointer-events: none;
+  transform: none;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .s3-screen img,
 .s3-screen-shot {
@@ -1317,7 +1329,6 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .s3-screen-layer {
-    will-change: auto;
     transition: none;
   }
 }

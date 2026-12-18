@@ -1,5 +1,4 @@
 import { SmoothAnchorScroll } from "@/components/SmoothAnchorScroll";
-import { SmoothScroll } from "@/components/SmoothScroll";
 import type { Metadata } from "next";
 import "./globals.css";
 import "../styles/home.css";
@@ -38,7 +37,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className="h-full">
       <body>
         <SmoothAnchorScroll />
-        <SmoothScroll />
         {children}
       </body>
     </html>

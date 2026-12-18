@@ -107,15 +107,18 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const colRefs = useRef<(HTMLDivElement | null)[]>([]);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const ticking = useRef(false);
   const lastActiveRef = useRef(0);
 
+  // Toujours recalculé depuis la position réelle de la section (aucune valeur
+  // mémorisée) : avant/au début de la section => 0, après la fin => 1.
   const progress = useCallback(() => {
     const scroll = scrollRef.current;
     if (!scroll) return 0;
     const r = scroll.getBoundingClientRect();
     const total = r.height - window.innerHeight;
     if (total <= 0) return 0;
+    if (r.top >= 0) return 0;
+    if (r.bottom <= window.innerHeight) return 1;
     return Math.min(1, Math.max(0, -r.top / total));
   }, []);
 
@@ -137,18 +140,16 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
       const layer = layerRefs.current[i];
       if (!layer) continue;
       const on = i === activeIdx;
-      // Fondu croisé : l'écran actif apparaît par-dessus, les autres restent
-      // opaques dessous (sinon on verrait le fond noir pendant le fondu).
-      layer.style.opacity = i <= activeIdx ? "1" : "0";
-      // Ordre fixe : les écrans suivants sont toujours au-dessus, donc en
-      // revenant en arrière l'écran courant s'efface par-dessus le précédent.
-      layer.style.zIndex = String(i + 1);
+      // Un seul écran visible : l'actif est à opacity 1, tous les autres à 0.
+      // Chaque calque a un fond noir opaque, donc pendant le fondu croisé on
+      // ne voit jamais deux écrans se superposer, même en inversant vite.
+      layer.style.opacity = on ? "1" : "0";
+      layer.style.zIndex = on ? "2" : "1";
       layer.setAttribute("aria-hidden", on ? "false" : "true");
     }
   }, []);
 
   const render = useCallback(() => {
-    ticking.current = false;
     const p = progress();
     const vh = window.innerHeight;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -179,11 +180,11 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
     }
   }, [applyActiveScreen, progress]);
 
+  // Mise à jour synchrone dans l'événement scroll (léger : styles uniquement),
+  // pour que l'écran affiché corresponde toujours à la position réelle,
+  // même lors de défilements très rapides.
   const onScroll = useCallback(() => {
-    if (!ticking.current) {
-      ticking.current = true;
-      requestAnimationFrame(render);
-    }
+    render();
   }, [render]);
 
   useEffect(() => {
@@ -195,12 +196,16 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
 
   useEffect(() => {
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scrollend", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("pageshow", onScroll);
     const frame = requestAnimationFrame(render);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("pageshow", onScroll);
     };
   }, [onScroll, render]);
 
@@ -274,7 +279,7 @@ export function HandShowcase({ screenVideoSrc }: HandShowcaseProps) {
                       }}
                       style={{
                         opacity: i === 0 ? 1 : 0,
-                        zIndex: i === 0 ? 1 : 0,
+                        zIndex: i === 0 ? 2 : 1,
                       }}
                       aria-hidden={i !== 0}
                     >

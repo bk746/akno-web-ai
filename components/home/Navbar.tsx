@@ -217,6 +217,7 @@ export function Navbar() {
   };
 
   return (
+    <>
     <header
       className={`nav-wrap${onLight ? " nav-on-light" : ""}${onDarkPage ? " nav-on-dark-page" : ""}${menuOpen ? " nav-menu-open" : ""}`}
     >
@@ -278,5 +279,8 @@ export function Navbar() {
         </nav>
       </div>
     </header>
+    {/* Réserve la hauteur de la barre, désormais en position: fixed. */}
+    <div className="nav-spacer" aria-hidden="true" />
+    </>
   );
 }
