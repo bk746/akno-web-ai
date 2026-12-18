@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AuthNavButton } from "@/components/auth/AuthNavButton";
+import { CLOSE_MOBILE_MENU_EVENT } from "@/components/SmoothAnchorScroll";
 import { BrandLogo } from "./BrandLogo";
 
 const NAV_LINKS = [
@@ -18,6 +19,7 @@ export function Navbar() {
   const [onLight, setOnLight] = useState(false);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuFastClose, setMenuFastClose] = useState(false);
 
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
@@ -83,6 +85,23 @@ export function Navbar() {
   }, [updateNav]);
 
   useEffect(() => {
+    const onCloseMenu = (event: Event) => {
+      const fast = Boolean(
+        (event as CustomEvent<{ fast?: boolean }>).detail?.fast,
+      );
+      if (fast) setMenuFastClose(true);
+      setMenuOpen(false);
+      if (fast) {
+        window.setTimeout(() => setMenuFastClose(false), 200);
+      }
+    };
+
+    window.addEventListener(CLOSE_MOBILE_MENU_EVENT, onCloseMenu);
+    return () =>
+      window.removeEventListener(CLOSE_MOBILE_MENU_EVENT, onCloseMenu);
+  }, []);
+
+  useEffect(() => {
     if (!menuOpen) return;
 
     const prevOverflow = document.body.style.overflow;
@@ -145,7 +164,7 @@ export function Navbar() {
 
       <div
         id="nav-mobile-panel"
-        className={`nav-mobile-panel${menuOpen ? " is-open" : ""}`}
+        className={`nav-mobile-panel${menuOpen ? " is-open" : ""}${menuFastClose ? " is-fast-close" : ""}`}
         aria-hidden={!menuOpen}
         inert={!menuOpen}
         onClick={closeMenu}
@@ -166,7 +185,9 @@ export function Navbar() {
                       : "nav-mobile-link"
                   }
                   aria-current={currentId === link.id ? "page" : undefined}
-                  onClick={closeMenu}
+                  onClick={() => {
+                    if (link.href === "/blog") closeMenu();
+                  }}
                 >
                   {link.label}
                 </Link>
