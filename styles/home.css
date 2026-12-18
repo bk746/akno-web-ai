@@ -1222,7 +1222,22 @@ body {
   aspect-ratio: 705 / 1013;
   transform: translateX(-61.7%);
   z-index: 3;
-  filter: drop-shadow(0 40px 80px rgba(0,0,0,0.92));
+}
+/* Ombre ambiante en dégradé radial (peinte une fois puis composée par le GPU).
+   Remplace `filter: drop-shadow(0 40px 80px …)` : ce filtre englobait aussi les
+   écrans de l'iPhone et était recalculé à chaque frame de scroll, ce qui faisait
+   tomber le défilement de la section « Dans une seule main » à ~20-30 fps. */
+.s3-hand::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 150%;
+  height: 118%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse 44% 46% at 50% 50%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.7) 40%, rgba(0, 0, 0, 0.32) 62%, rgba(0, 0, 0, 0) 80%);
+  pointer-events: none;
+  z-index: 0;
 }
 .s3-screens,
 .s3-screen {
