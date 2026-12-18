@@ -45,10 +45,11 @@ export function SmoothAnchorScroll() {
       }
 
       const runScroll = () => {
-        void smoothScrollToElement(target).then(() => {
-          const nextUrl = `${window.location.pathname}${window.location.search}#${hash}`;
-          window.history.replaceState(null, "", nextUrl);
-        });
+        // Le hash est posé tout de suite : il reste juste même si
+        // l'utilisateur reprend la main (molette / tactile) en route.
+        const nextUrl = `${window.location.pathname}${window.location.search}#${hash}`;
+        window.history.replaceState(window.history.state, "", nextUrl);
+        void smoothScrollToElement(target);
       };
 
       if (scrollDelay > 0) {

@@ -142,8 +142,8 @@ body {
   z-index: 50;
   padding: 18px 40px 10px;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 65%, rgba(0, 0, 0, 0));
+  isolation: isolate;
   transition:
-    background 0.35s cubic-bezier(0.32, 0.72, 0, 1),
     background-color 0.35s cubic-bezier(0.32, 0.72, 0, 1),
     color 0.35s ease,
     border-color 0.35s ease,
@@ -1793,7 +1793,7 @@ html { scroll-behavior: auto; }
 .s4-reveal.is-in { opacity: 1; transform: none; }
 
 /* Navbar : verre dépoli clair quand le fond blanc passe dessous */
-.nav-wrap.nav-on-light { background: linear-gradient(to bottom, rgba(255, 255, 255, 0.88) 60%, rgba(255, 255, 255, 0)); }
+/* Le fond clair vit sur ::before et se fond en opacité (voir plus bas). */
 .nav-wrap.nav-on-light .brand { color: #1D1D1F; }
 .nav-wrap.nav-on-light .brand-o-orb { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.10); }
 .nav-wrap.nav-on-light .nav-pill {
@@ -2424,5 +2424,61 @@ margin-top: 8px;
 @media (max-width: 860px) {
   .s-motion-inner {
     padding: 48px 24px 56px;
+  }
+}
+
+
+/* ===== NAVBAR : FONDU SYNCHRONISÉ SOMBRE ↔ CLAIR (façon Apple) ===== */
+/* Les dégradés CSS ne s'interpolent pas : le fond clair est une couche
+   séparée dont l'opacité se fond, pendant que textes, pilule, boutons et
+   logo changent de couleur avec la même durée et la même courbe. */
+.nav-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9) 60%, rgba(255, 255, 255, 0));
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nav-wrap.nav-on-light::before { opacity: 1; }
+.nav-wrap.nav-menu-open::before { opacity: 0; }
+
+.nav-wrap .brand-o-orb {
+  transition: box-shadow 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nav-wrap .btn-login,
+.nav-wrap .btn-login--account,
+.nav-wrap .nav-menu-toggle {
+  transition:
+    background-color 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    color 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.18s ease,
+    transform 0.14s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nav-wrap .nav-menu-line {
+  transition:
+    transform 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nav-wrap .btn-login-avatar {
+  transition:
+    background-color 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    color 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-wrap::before,
+  .nav-wrap .brand-o-orb,
+  .nav-wrap .btn-login,
+  .nav-wrap .btn-login--account,
+  .nav-wrap .nav-menu-toggle,
+  .nav-wrap .nav-menu-line,
+  .nav-wrap .btn-login-avatar {
+    transition-duration: 0.01ms;
   }
 }
