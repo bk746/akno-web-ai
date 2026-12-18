@@ -13,8 +13,7 @@ export function Hero() {
         </h1>
 
         <p className="hero-desc">
-          Plus aucun appel manqué, vos devis partent du chantier en 2 minutes et
-          vos factures Factur-X sont relancées toutes seules. Pensé pour les
+          Appels, devis et factures Factur-X gérés tout seuls. L&apos;app des
           artisans du BTP.
         </p>
 

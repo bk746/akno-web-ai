@@ -1150,10 +1150,20 @@ body {
     padding-bottom: 28px;
   }
 
+  .hero-h1 {
+    margin-bottom: 10px;
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+
   .hero-phones-stage {
     width: min(100%, 336px);
-    height: clamp(318px, 86vw, 388px);
-    margin-bottom: 56px;
+    height: clamp(296px, 80vw, 360px);
+    margin-bottom: 28px;
     padding: 0 6px;
   }
 
