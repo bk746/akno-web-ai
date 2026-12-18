@@ -146,7 +146,7 @@ body {
   right: 0;
   z-index: 50;
   padding: 18px 40px 10px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 65%, rgba(0, 0, 0, 0));
+  background: transparent;
   isolation: isolate;
   transition:
     background-color 0.35s cubic-bezier(0.32, 0.72, 0, 1),
@@ -2458,18 +2458,27 @@ margin-top: 8px;
 /* Les dégradés CSS ne s'interpolent pas : le fond clair est une couche
    séparée dont l'opacité se fond, pendant que textes, pilule, boutons et
    logo changent de couleur avec la même durée et la même courbe. */
-.nav-wrap::before {
+.nav-wrap::before,
+.nav-wrap::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9) 60%, rgba(255, 255, 255, 0));
-  opacity: 0;
   transition: opacity 0.35s cubic-bezier(0.32, 0.72, 0, 1);
 }
+.nav-wrap::after {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 65%, rgba(0, 0, 0, 0));
+  opacity: 1;
+}
+.nav-wrap::before {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.94) 60%, rgba(255, 255, 255, 0));
+  opacity: 0;
+}
 .nav-wrap.nav-on-light::before { opacity: 1; }
-.nav-wrap.nav-menu-open::before { opacity: 0; }
+.nav-wrap.nav-on-light::after { opacity: 0; }
+.nav-wrap.nav-menu-open::before,
+.nav-wrap.nav-menu-open::after { opacity: 0; }
 
 .nav-wrap .brand-o-orb {
   transition: box-shadow 0.35s cubic-bezier(0.32, 0.72, 0, 1);
@@ -2499,6 +2508,7 @@ margin-top: 8px;
 
 @media (prefers-reduced-motion: reduce) {
   .nav-wrap::before,
+  .nav-wrap::after,
   .nav-wrap .brand-o-orb,
   .nav-wrap .btn-login,
   .nav-wrap .btn-login--account,
