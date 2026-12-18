@@ -8,7 +8,6 @@ import { redirectToStripeCheckout } from "@/components/auth/stripe-client";
 import { isPaidPlan, PLAN_LABELS } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/client";
 import type { BillingInterval, PlanId } from "@/lib/types/database";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -138,14 +137,6 @@ export function SignUpForm({ plan, billing }: SignUpFormProps) {
             ? "Créer mon compte gratuit"
             : `Continuer vers le paiement ${PLAN_LABELS[plan]}`}
       </button>
-      <p className="auth-footer" style={{ marginTop: 12 }}>
-        Déjà un compte ?{" "}
-        <Link
-          href={`/connexion?plan=${plan}&billing=${billing}`}
-        >
-          Se connecter
-        </Link>
-      </p>
     </form>
   );
 }
